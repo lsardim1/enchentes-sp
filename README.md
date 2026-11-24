@@ -74,6 +74,14 @@ npm run typecheck
 npm run lint
 ```
 
+### GitHub Codespaces
+
+1. `npm ci`
+2. `npm run build && npm start` — o service worker (PWA offline) e o push só funcionam em produção.
+3. Abra a porta 3000 pela aba **Portas** ou em `https://<nome-do-codespace>-3000.app.github.dev`. A porta é privada por padrão (exige login no GitHub); para abri-la a quem tiver o link: `gh codespace ports visibility 3000:public -c $CODESPACE_NAME`.
+
+`npm run dev` também funciona por essa URL: o `next.config.ts` libera em `allowedDevOrigins` o túnel local (`127.0.0.1`) e o host exato do Codespace; sem isso o Next bloqueia o HMR e a página fica em "Carregando…". Se mudar a porta do dev, use `PORT=3001 npm run dev` para o host liberado acompanhar.
+
 ## Push (opcional)
 Copie `.env.example` para `.env.local` e gere chaves VAPID (`node -e "console.log(require('web-push').generateVAPIDKeys())"`).
 O servidor verifica novos avisos a cada `PUSH_POLL_MINUTES` (ou via `GET /api/push/verificar` com `Authorization: Bearer $CRON_SECRET`).

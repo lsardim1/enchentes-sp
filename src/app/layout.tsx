@@ -11,7 +11,6 @@ export const metadata: Metadata = {
   title: "Enchentes SP — alertas, chuva e alagamentos",
   description:
     "Painel com dados públicos de chuva, alertas da Defesa Civil/INMET, alagamentos do CGE e áreas de risco da cidade de São Paulo.",
-  manifest: "/manifest.webmanifest",
   icons: { icon: "/icone.svg" },
 };
 
@@ -26,6 +25,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" data-theme="dark" suppressHydrationWarning className={`${geist.variable} h-full antialiased`}>
       <head>
+        {/* Com credenciais: em hosts autenticados (porta privada do Codespaces) o manifest sem cookie cai no login. */}
+        <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
         <script dangerouslySetInnerHTML={{ __html: scriptTema }} />
       </head>
       <body className="min-h-full font-sans">
