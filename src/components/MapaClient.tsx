@@ -196,9 +196,12 @@ export default function MapaClient() {
   return (
     <div className="relative h-[calc(100dvh-57px)] lg:h-screen">
       <MapContainer center={CENTRO} zoom={11} minZoom={9} maxZoom={18} className="z-0" scrollWheelZoom>
+        {/* A política de uso do OSM exige esta URL exata e o cabeçalho Referer. O proxy do Codespaces envia
+            "Referrer-Policy: same-origin", que o suprime e faz o OSM bloquear os tiles (HTTP 403). */}
         <TileLayer
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          referrerPolicy="strict-origin-when-cross-origin"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         />
         <Controlador alvo={pino} aoClicar={(lat, lng) => void aoEscolherLocal(lat, lng, "Ponto no mapa")} />
 

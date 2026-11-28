@@ -82,6 +82,8 @@ npm run lint
 
 `npm run dev` também funciona por essa URL: o `next.config.ts` libera em `allowedDevOrigins` o túnel local (`127.0.0.1`) e o host exato do Codespace; sem isso o Next bloqueia o HMR e a página fica em "Carregando…". Se mudar a porta do dev, use `PORT=3001 npm run dev` para o host liberado acompanhar.
 
+O mapa usa os tiles do OpenStreetMap, cuja [política de uso](https://operations.osmfoundation.org/policies/tiles/) exige a URL `https://tile.openstreetmap.org/{z}/{x}/{y}.png` e o cabeçalho `Referer`. O proxy do Codespaces responde com `Referrer-Policy: same-origin`, que suprime o `Referer` e faz o OSM devolver tiles "403 Access blocked"; por isso o `TileLayer` define `referrerPolicy="strict-origin-when-cross-origin"` (o `Referer` leva só a origem do site).
+
 ## Push (opcional)
 Copie `.env.example` para `.env.local` e gere chaves VAPID (`node -e "console.log(require('web-push').generateVAPIDKeys())"`).
 O servidor verifica novos avisos a cada `PUSH_POLL_MINUTES` (ou via `GET /api/push/verificar` com `Authorization: Bearer $CRON_SECRET`).
