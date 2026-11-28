@@ -6,6 +6,7 @@ Painel com dados públicos sobre chuva, alertas e alagamentos na cidade de São 
 - `/` — alertas INMET/Defesa Civil em texto (com seletor para ver, no lugar deles, as ocorrências registradas no GeoSampa), temperatura atual, chuva nas próximas 2 h, 24 h e 3 dias, status do CGE e "risco no meu local".
 - `/mapa` — alertas, alagamentos do CGE, radar de chuva (RainViewer), áreas de risco hidrológico, manchas de inundação (WMS), ocorrências 2026 (`/mapa?camadas=ocorrencias` abre com essa camada ligada), busca por endereço e geolocalização.
 - `/historico` — ocorrências do GeoSampa por subprefeitura e por mês.
+- `/metodologia` — como o "Risco no meu local" é classificado, de onde vêm os dados e as limitações (`#limites`). Descreve as regras de `src/lib/risco.ts`: ao mudá-las, atualize a página e `REVISADO_EM`.
 - `/noticias` — boletins do CGE (RSS). `/seguranca` — telefones, legendas e dicas.
 
 ## Fontes (todas públicas, sem chave)
@@ -96,4 +97,4 @@ As inscrições ficam em `.data/push.json` (troque por um banco para multi-inst�
 - Pontos do CGE sem coordenadas oficiais são geocodificados por rua/bairro (aproximado; pontos da mesma via podem se sobrepor).
 - Informativo: não substitui Defesa Civil (199) nem Bombeiros (193).
 - O INMET pode ficar fora do ar (ocorreu em 28/11/2026). Quando o INMET, o GeoSampa ou o CGE não respondem, o "Risco no meu local" mostra "não avaliado" (nunca "baixo") e lista as fontes sem resposta.
-- As ocorrências do GeoSampa (`risco_ocorrencia_*`) são registros da Defesa Civil (SIGRC) carregados periodicamente, não alertas em tempo real: em 28/11/2026 a última ocorrência era de 30/10 e a última carga, de 16/11. Servem de histórico e contexto.
+- As ocorrências do GeoSampa (`risco_ocorrencia_*`) são ocorrências da Defesa Civil extraídas do SIGRC (Sistema Integrado de Gestão do Relacionamento com o Cidadão), com atualização mensal segundo o metadado do GeoSampa. Não são alertas em tempo real: em 28/11/2026 a última ocorrência era de 30/10 e a última carga, de 16/11. Servem de histórico e contexto.

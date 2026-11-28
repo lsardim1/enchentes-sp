@@ -1,18 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import type { Fonte, RiscoLocal } from "@/lib/types";
+import { NIVEIS_RISCO } from "@/lib/formato";
 import { Cartao, ErroBox } from "./ui";
 
-const NIVEIS = {
-  alto: { rotulo: "Risco alto", cor: "#dc2626", icone: "🔴" },
-  medio: { rotulo: "Risco moderado", cor: "#f59e0b", icone: "🟠" },
-  baixo: { rotulo: "Risco baixo", cor: "#16a34a", icone: "🟢" },
-  indeterminado: { rotulo: "Risco não avaliado", cor: "#6b7280", icone: "⚪" },
-} as const;
-
 export function RiscoResultado({ risco, rotulo }: { risco: RiscoLocal; rotulo?: string }) {
-  const n = NIVEIS[risco.nivel];
+  const n = NIVEIS_RISCO[risco.nivel];
   // Respostas antigas guardadas no cache offline não têm este campo.
   const indisponiveis = risco.fontesIndisponiveis ?? [];
   return (
@@ -37,7 +32,11 @@ export function RiscoResultado({ risco, rotulo }: { risco: RiscoLocal; rotulo?: 
         </p>
       )}
       <p className="mt-2 text-xs text-muted">
-        Indicativo baseado em dados públicos (INMET, CGE e GeoSampa). Não substitui orientação da Defesa Civil.
+        Indicativo baseado em dados públicos (INMET, CGE e GeoSampa). Não substitui orientação da Defesa Civil.{" "}
+        <Link href="/metodologia#limites" target="_blank" className="underline">
+          Como calculamos e quais os limites
+        </Link>
+        .
       </p>
     </div>
   );
@@ -82,7 +81,10 @@ export function RiscoMeuLocal() {
   return (
     <Cartao titulo="📍 Risco no meu local">
       <p className="mb-3 text-sm text-muted">
-        Cruza os avisos do INMET, manchas de inundação, áreas de risco e alagamentos próximos.
+        Cruza os avisos do INMET, manchas de inundação, áreas de risco e alagamentos próximos.{" "}
+        <Link href="/metodologia#risco-local" className="text-accent underline">
+          Como calculamos →
+        </Link>
       </p>
       <button
         type="button"

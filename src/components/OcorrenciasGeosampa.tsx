@@ -31,9 +31,12 @@ export function OcorrenciasGeosampa({ estado }: { estado: EstadoApi<Fonte<Resumo
   return (
     <>
       <p className="mb-3 text-sm text-muted">
-        Alagamentos, inundações e deslizamentos registrados pela Defesa Civil (SIGRC) e publicados no GeoSampa. Não são
-        alertas em tempo real: a camada é atualizada periodicamente
-        {r.ultimaCarga ? ` (última carga em ${formatarData(r.ultimaCarga)})` : ""}.
+        Registros de ocorrências da Defesa Civil (alagamentos, inundações e deslizamentos) publicados no GeoSampa. Não
+        são alertas em tempo real: a camada é atualizada uma vez por mês
+        {r.ultimaCarga ? ` (última carga em ${formatarData(r.ultimaCarga)})` : ""}.{" "}
+        <Link href="/metodologia#ocorrencias" className="text-accent underline">
+          Saiba mais
+        </Link>
       </p>
 
       <div className="grid grid-cols-3 gap-2">
@@ -84,7 +87,7 @@ export function OcorrenciasGeosampa({ estado }: { estado: EstadoApi<Fonte<Resumo
         </Link>
       </p>
       <div className="mt-3">
-        <Frescor fonte="GeoSampa (ocorrências SIGRC)" atualizadoEm={dados.atualizadoEm} desatualizado={dados.desatualizado} />
+        <Frescor fonte="GeoSampa (ocorrências da Defesa Civil)" atualizadoEm={dados.atualizadoEm} desatualizado={dados.desatualizado} />
       </div>
     </>
   );

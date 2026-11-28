@@ -44,16 +44,18 @@ export function ErroBox({ mensagem, aoTentar }: { mensagem: string; aoTentar?: (
 }
 
 export function Cartao({
+  id,
   titulo,
   children,
   className = "",
 }: {
+  id?: string;
   titulo?: string;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
-    <section className={`rounded-xl border border-line bg-panel p-4 ${className}`}>
+    <section id={id} className={`rounded-xl border border-line bg-panel p-4 ${className}`}>
       {titulo ? <h2 className="mb-3 text-base font-semibold">{titulo}</h2> : null}
       {children}
     </section>

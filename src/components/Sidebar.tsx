@@ -11,6 +11,7 @@ const ITENS = [
   { href: "/mapa", rotulo: "Mapa", icone: "🗺️" },
   { href: "/historico", rotulo: "Histórico", icone: "📊" },
   { href: "/noticias", rotulo: "Notícias CGE", icone: "📰" },
+  { href: "/metodologia", rotulo: "Metodologia", icone: "📐" },
   { href: "/seguranca", rotulo: "Segurança", icone: "🛟" },
 ];
 

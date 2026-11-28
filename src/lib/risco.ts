@@ -6,7 +6,7 @@ import { alertasComCache } from "./inmet";
 import { situacaoAlerta } from "./formato";
 import type { RiscoLocal } from "./types";
 
-const RAIO_M = 500;
+export const RAIO_M = 500;
 const GRAU = 0.0055;
 
 type PropsMancha = { qt_tempo_retorno: number; qt_profundidade_maxima: number | null };

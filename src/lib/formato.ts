@@ -1,4 +1,11 @@
-import type { TipoOcorrencia } from "./types";
+import type { RiscoLocal, TipoOcorrencia } from "./types";
+
+export const NIVEIS_RISCO: Record<RiscoLocal["nivel"], { rotulo: string; cor: string; icone: string }> = {
+  alto: { rotulo: "Risco alto", cor: "#dc2626", icone: "🔴" },
+  medio: { rotulo: "Risco moderado", cor: "#f59e0b", icone: "🟠" },
+  baixo: { rotulo: "Risco baixo", cor: "#16a34a", icone: "🟢" },
+  indeterminado: { rotulo: "Risco não avaliado", cor: "#6b7280", icone: "⚪" },
+};
 
 export function formatarDataHora(iso: string) {
   // Aceita "2026-10-22 00:01" (INMET) e "2026-10-20T11:30" (Open-Meteo), ambos já em horário local.
