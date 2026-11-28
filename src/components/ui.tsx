@@ -15,7 +15,7 @@ export function Frescor({
       {atualizadoEm ? ` · atualizado às ${formatarAtualizacao(atualizadoEm)}` : ""}
       {desatualizado ? (
         <span className="ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 font-medium text-amber-600 dark:text-amber-400">
-          fonte indisponível — exibindo último dado
+          fonte indisponível — exibindo o último dado
         </span>
       ) : null}
     </p>

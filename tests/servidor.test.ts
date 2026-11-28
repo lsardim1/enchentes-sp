@@ -7,7 +7,13 @@ import { distanciaMetros, ehCamada, cqlInterseccao } from "../src/lib/geosampa";
 import { dentroDeSaoPaulo, numero } from "../src/lib/http";
 import { __limparCache, comCache, esquecer } from "../src/lib/cache";
 import { calcularRiscoLocal } from "../src/lib/risco";
-import { agoraSaoPaulo, normalizarSubprefeitura, situacaoAlerta } from "../src/lib/formato";
+import {
+  agoraSaoPaulo,
+  formatarMm,
+  normalizarSubprefeitura,
+  quantidade,
+  situacaoAlerta,
+} from "../src/lib/formato";
 import { resumirOcorrencias, type ColecaoOcorrencias } from "../src/lib/ocorrencias";
 
 describe("push", () => {
@@ -91,14 +97,30 @@ describe("formato", () => {
     expect(agoraSaoPaulo(new Date("2026-10-20T15:05:00Z"))).toBe("2026-10-20 12:05");
   });
 
-  it("unifica nomes de subprefeitura com caixa e prefixo diferentes", () => {
+  it("unifica nomes de subprefeitura com caixa e prefixo diferentes e devolve a grafia oficial", () => {
     const a = normalizarSubprefeitura("MP - SAO MIGUEL PAULISTA");
     const b = normalizarSubprefeitura("Sao Miguel Paulista");
     expect(a.chave).toBe(b.chave);
-    expect(a.rotulo).toBe("Sao Miguel Paulista");
+    expect(a.rotulo).toBe("São Miguel Paulista");
     expect(normalizarSubprefeitura("AF - ARICANDUVA/VILA FORMOSA").rotulo).toBe("Aricanduva/Vila Formosa");
-    expect(normalizarSubprefeitura("JA - JACANA/TREMEMBE").chave).toBe("JACANA/TREMEMBE");
-    expect(normalizarSubprefeitura(null).rotulo).toBe("Não Informada");
+    expect(normalizarSubprefeitura("JA - JACANA/TREMEMBE")).toEqual({ chave: "JACANA/TREMEMBE", rotulo: "Jaçanã/Tremembé" });
+    expect(normalizarSubprefeitura("MB - MBoi Mirim").rotulo).toBe("M'Boi Mirim");
+    expect(normalizarSubprefeitura("SE - SE").rotulo).toBe("Sé");
+    expect(normalizarSubprefeitura("FO - FREGUESIA DO O/BRASILANDIA").rotulo).toBe("Freguesia do Ó/Brasilândia");
+    expect(normalizarSubprefeitura(null).rotulo).toBe("Não informada");
+  });
+
+  it("remove também a sigla de uma letra e mantém nomes desconhecidos com capitalização simples", () => {
+    expect(normalizarSubprefeitura("G - GUAIANASES")).toEqual({ chave: "GUAIANASES", rotulo: "Guaianases" });
+    expect(normalizarSubprefeitura("XX - VILA DO MAR").rotulo).toBe("Vila do Mar");
+  });
+
+  it("concorda o número e usa vírgula decimal", () => {
+    expect(quantidade(1, "ponto ativo", "pontos ativos")).toBe("1 ponto ativo");
+    expect(quantidade(0, "ponto ativo", "pontos ativos")).toBe("0 pontos ativos");
+    expect(quantidade(3, "ponto ativo", "pontos ativos")).toBe("3 pontos ativos");
+    expect(formatarMm(4.3)).toBe("4,3");
+    expect(formatarMm(0)).toBe("0,0");
   });
 });
 
@@ -132,7 +154,7 @@ describe("ocorrências do GeoSampa", () => {
   it("lista os mais recentes primeiro, com a subprefeitura normalizada, e respeita o limite", () => {
     const r = resumirOcorrencias(colecoes, "2026-11-28", 2);
     expect(r.recentes.map((o) => o.id)).toEqual(["inundacao-3", "alagamento-1"]);
-    expect(r.recentes[0].subprefeitura).toBe("Não Informada");
+    expect(r.recentes[0].subprefeitura).toBe("Não informada");
     expect(r.recentes[1]).toMatchObject({ tipo: "alagamento", data: "2026-11-26", subprefeitura: "Vila Prudente" });
   });
 
@@ -244,6 +266,6 @@ describe("risco local", () => {
     const r = await calcularRiscoLocal(-23.55, -46.63);
     expect(r.nivel).toBe("medio");
     expect(r.alertas).toHaveLength(1);
-    expect(r.motivos.join(" ")).toContain("aviso(s) do INMET em vigor");
+    expect(r.motivos.join(" ")).toContain("1 aviso do INMET em vigor");
   });
 });

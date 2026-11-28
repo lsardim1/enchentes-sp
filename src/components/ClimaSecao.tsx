@@ -6,6 +6,7 @@ import {
   descreverTempo,
   formatarDiaSemana,
   formatarHora,
+  formatarMm,
 } from "@/lib/formato";
 import { useApi } from "@/lib/useApi";
 import { Carregando, Cartao, ErroBox, Frescor } from "./ui";
@@ -15,7 +16,7 @@ function resumoProximas(c: Clima) {
   const total = c.proximas.reduce((s, p) => s + p.mm, 0);
   if (max === 0) return "Sem previsão de chuva nas próximas 2 horas.";
   const primeira = c.proximas.find((p) => p.mm > 0);
-  return `Previsão de ${classificarChuva(max)} nas próximas 2 horas (${total.toFixed(1)} mm no total, a partir das ${formatarHora(primeira!.hora)}).`;
+  return `Previsão de ${classificarChuva(max)} nas próximas 2 horas (${formatarMm(total)} mm no total, a partir das ${formatarHora(primeira!.hora)}).`;
 }
 
 export function ClimaSecao() {
@@ -51,7 +52,7 @@ export function ClimaSecao() {
               </div>
               <div>
                 <dt className="text-muted">Chuva agora</dt>
-                <dd className="font-medium">{c.atual.chuvaMm.toFixed(1)} mm</dd>
+                <dd className="font-medium">{formatarMm(c.atual.chuvaMm)} mm</dd>
               </div>
             </dl>
             <div className="mt-3">
@@ -68,11 +69,11 @@ export function ClimaSecao() {
             <ul className="flex h-28 items-end gap-2" aria-label="Precipitação prevista a cada 15 minutos">
               {c.proximas.map((p) => (
                 <li key={p.hora} className="flex flex-1 flex-col items-center justify-end gap-1">
-                  <span className="text-[10px] text-muted">{p.mm.toFixed(1)}</span>
+                  <span className="text-[10px] text-muted">{formatarMm(p.mm)}</span>
                   <div
                     className="w-full rounded-t bg-accent"
                     style={{ height: `${Math.max(3, (p.mm / maxBarra) * 70)}px`, opacity: p.mm > 0 ? 1 : 0.3 }}
-                    title={`${p.mm.toFixed(1)} mm às ${formatarHora(p.hora)}`}
+                    title={`${formatarMm(p.mm)} mm às ${formatarHora(p.hora)}`}
                   />
                   <span className="text-[10px] text-muted">{formatarHora(p.hora)}</span>
                 </li>
@@ -93,7 +94,7 @@ export function ClimaSecao() {
                 <li key={h.hora} className="flex min-w-14 flex-col items-center rounded-lg bg-bg px-2 py-2 text-center text-xs">
                   <span className="text-muted">{formatarHora(h.hora)}</span>
                   <span className="mt-1 text-sm font-semibold">{h.probabilidade ?? "—"}%</span>
-                  <span className="text-muted">{h.mm.toFixed(1)} mm</span>
+                  <span className="text-muted">{formatarMm(h.mm)} mm</span>
                 </li>
               ))}
             </ul>
@@ -108,7 +109,7 @@ export function ClimaSecao() {
                     {Math.round(d.tmin)}° / {Math.round(d.tmax)}°
                   </span>
                   <span className="text-muted">
-                    {d.probabilidadeMax ?? "—"}% · {d.mm.toFixed(1)} mm
+                    {d.probabilidadeMax ?? "—"}% · {formatarMm(d.mm)} mm
                   </span>
                 </li>
               ))}

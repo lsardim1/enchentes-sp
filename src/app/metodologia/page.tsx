@@ -30,7 +30,7 @@ const NIVEIS = [
   },
   {
     nivel: "indeterminado",
-    quando: "Nada indicou risco, mas o INMET, o GeoSampa ou o CGE não respondeu.",
+    quando: "Nada indicou risco, mas pelo menos uma das fontes (INMET, GeoSampa ou CGE) não respondeu.",
     fazer: "Não trate como seguro: acompanhe a Defesa Civil (199) e o CGE.",
   },
 ] as const;
@@ -50,7 +50,7 @@ const LIMITES: [string, string][] = [
   ],
   [
     "Histórico curto.",
-    "A camada de ocorrências do GeoSampa traz só o ano de 2026; a série desde 2013 está no portal para download, mas não é consultada. Só alagamento e inundação entram na conta: deslizamentos não.",
+    "A camada de ocorrências do GeoSampa traz só o ano de 2026; a série desde 2013 está no portal para download, mas não é consultada. Só alagamentos e inundações entram na conta; deslizamentos, não.",
   ],
   [
     "Só entra o que foi registrado.",
@@ -70,7 +70,7 @@ const LIMITES: [string, string][] = [
   ],
   [
     "Fonte fora do ar.",
-    "Se uma fonte não responde e nada mais indica risco, o resultado é “não avaliado” (nunca “baixo”) e a fonte é listada. Resultados incompletos não ficam em cache. O resultado de cada ponto fica em cache por até 5 minutos, e a leitura do CGE é refeita a cada 3.",
+    "Se uma fonte não responde e nada mais indica risco, o resultado é “não avaliado” (nunca “baixo”) e a fonte é listada. Resultados incompletos não ficam em cache. O resultado de cada ponto fica em cache por até 5 minutos, e a leitura do CGE é refeita a cada 3 minutos.",
   ],
   [
     "O que os dados não enxergam.",
@@ -109,8 +109,8 @@ export default function PaginaMetodologia() {
       <Cartao id="risco-local" titulo="📍 O que o “Risco no meu local” significa" className={ANCORA}>
         <p className="mb-3 text-sm">
           Ao usar sua localização (ou clicar no mapa), o painel faz cinco verificações para aquele ponto (INMET, CGE e
-          três camadas do GeoSampa) e aplica as regras abaixo. O resultado mostra o quanto o local está exposto e os
-          avisos em vigor <em>agora</em>. Não é uma previsão de que vai alagar, nem uma probabilidade: “moderado” não
+          três camadas do GeoSampa) e aplica as regras abaixo. O resultado mostra o quanto o local está exposto e quais
+          avisos estão em vigor <em>agora</em>. Não é uma previsão de alagamento nem uma probabilidade: “moderado” não
           quer dizer “metade da chance”.
         </p>
         <ul className="flex flex-col gap-2">
@@ -148,7 +148,7 @@ export default function PaginaMetodologia() {
           <div>
             <h3 className="font-semibold">Local “exposto”</h3>
             <p className="mt-1">
-              Está numa mancha de inundação, ou numa área de risco hidrológico (qualquer grau), ou tem ao menos uma
+              Está numa mancha de inundação ou numa área de risco hidrológico (de qualquer grau), ou tem ao menos uma
               ocorrência de alagamento ou inundação registrada a até {RAIO_M} m.
             </p>
           </div>
@@ -255,8 +255,8 @@ export default function PaginaMetodologia() {
           <p>
             O cartão de alertas da tela inicial tem um seletor: <strong>Avisos INMET</strong> (avisos oficiais em
             vigor) ou <strong>Ocorrências GeoSampa</strong>. A segunda opção resume os registros de ocorrências da
-            Defesa Civil publicados no GeoSampa: total por tipo, quantos foram nos últimos 7 e 30 dias e os 10 mais
-            recentes, com data e subprefeitura.
+            Defesa Civil publicados no GeoSampa: o total por tipo, a quantidade nos últimos 7 e 30 dias e os 10 registros
+            mais recentes, com data e subprefeitura.
           </p>
           <ul className="list-disc pl-5">
             <li>
@@ -276,8 +276,8 @@ export default function PaginaMetodologia() {
             Os pontos de alagamento e inundação também aparecem{" "}
             <Link className="text-accent underline" href="/mapa?camadas=ocorrencias">
               no mapa
-            </Link>{" "}
-            e o{" "}
+            </Link>
+            , e o{" "}
             <Link className="text-accent underline" href="/historico">
               histórico
             </Link>{" "}

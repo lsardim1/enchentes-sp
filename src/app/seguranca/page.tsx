@@ -9,7 +9,7 @@ const TELEFONES = [
   ["190", "Polícia Militar"],
   ["192", "SAMU"],
   ["156", "Prefeitura de São Paulo (limpeza de bueiros, queda de árvores etc.)"],
-  ["(11) 3396-6739", "CGE — Centro de Gerenciamento de Emergências (24 h)"],
+  ["(11) 3396-6739", "CGE — Centro de Gerenciamento de Emergências Climáticas (24 h)"],
 ];
 
 const SEVERIDADES = [
@@ -71,7 +71,7 @@ export default function PaginaSeguranca() {
             <strong>Intransitável:</strong> via interditada pela água; procure rota alternativa.
           </li>
           <li>
-            <strong>Ativo/Encerrado:</strong> indica se o ponto ainda está alagado no momento da consulta.
+            <strong>Ativo/Encerrado:</strong> indica se o ponto continua alagado no momento da consulta.
           </li>
         </ul>
         <p className="mt-2 text-sm">

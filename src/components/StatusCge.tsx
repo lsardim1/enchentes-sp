@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { Alagamentos, Fonte } from "@/lib/types";
+import { pluralizar, quantidade } from "@/lib/formato";
 import { useApi } from "@/lib/useApi";
 import { Carregando, Cartao, ErroBox, Frescor } from "./ui";
 
@@ -18,11 +19,12 @@ export function StatusCge() {
           {a.resumo.ativos === 0 ? (
             <p className="text-sm">
               ✅ Nenhum ponto de alagamento ativo registrado pelo CGE hoje
-              {a.resumo.inativos > 0 ? ` (${a.resumo.inativos} já encerrado(s))` : ""}.
+              {a.resumo.inativos > 0 ? ` (${quantidade(a.resumo.inativos, "já encerrado", "já encerrados")})` : ""}.
             </p>
           ) : (
             <p className="text-sm">
-              🔴 <strong>{a.resumo.ativos}</strong> ponto(s) ativo(s), sendo <strong>{intransitaveis}</strong> intransitável(is).
+              🔴 <strong>{a.resumo.ativos}</strong> {pluralizar(a.resumo.ativos, "ponto ativo", "pontos ativos")}, sendo{" "}
+              <strong>{intransitaveis}</strong> {pluralizar(intransitaveis, "intransitável", "intransitáveis")}.
             </p>
           )}
           <p className="mt-2 text-sm">

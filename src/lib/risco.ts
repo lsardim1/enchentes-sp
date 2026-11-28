@@ -3,7 +3,7 @@ import { carregarAlagamentos } from "./cge";
 import { aplicarCoordenadas } from "./geocode";
 import { CAMADAS, cqlCaixa, cqlInterseccao, distanciaMetros, pontoDe, wfs } from "./geosampa";
 import { alertasComCache } from "./inmet";
-import { situacaoAlerta } from "./formato";
+import { quantidade, situacaoAlerta } from "./formato";
 import type { RiscoLocal } from "./types";
 
 export const RAIO_M = 500;
@@ -97,12 +97,29 @@ export async function calcularRiscoLocal(lat: number, lng: number): Promise<Risc
   const temAlerta = vigentes.length > 0;
   const alertaGrave = vigentes.some((a) => /perigo$|grande perigo/i.test(a.severidade.trim()));
   const grauAlto = /R[34]/i.test(areaRisco?.grau ?? "");
-  if (alagamentosCge) motivos.push(`${alagamentosCge} ponto(s) de alagamento ativo(s) a menos de ${RAIO_M} m (CGE)`);
+  if (alagamentosCge) {
+    motivos.push(
+      `${quantidade(alagamentosCge, "ponto de alagamento ativo", "pontos de alagamento ativos")} a menos de ${RAIO_M} m (CGE)`,
+    );
+  }
   if (manchas.length) motivos.push(`Local em mancha de inundação (tempo de retorno de ${manchas[0].tempoRetorno} anos)`);
   if (areaRisco) motivos.push(`Área de risco hidrológico ${areaRisco.grau} (${areaRisco.nome})`);
-  if (ocorrenciasProximas) motivos.push(`${ocorrenciasProximas} ocorrência(s) de alagamento/inundação em 2026 num raio de ${RAIO_M} m`);
-  if (temAlerta) motivos.push(`${vigentes.length} aviso(s) do INMET em vigor para a cidade`);
-  if (previstos.length) motivos.push(`${previstos.length} aviso(s) do INMET previsto(s) para os próximos dias`);
+  if (ocorrenciasProximas) {
+    const ocorrencias = quantidade(
+      ocorrenciasProximas,
+      "ocorrência de alagamento ou inundação",
+      "ocorrências de alagamento ou inundação",
+    );
+    motivos.push(`${ocorrencias} em 2026 num raio de ${RAIO_M} m`);
+  }
+  if (temAlerta) {
+    motivos.push(`${quantidade(vigentes.length, "aviso do INMET em vigor", "avisos do INMET em vigor")} para a cidade`);
+  }
+  if (previstos.length) {
+    motivos.push(
+      `${quantidade(previstos.length, "aviso do INMET previsto", "avisos do INMET previstos")} para os próximos dias`,
+    );
+  }
 
   let nivel: RiscoLocal["nivel"] = "baixo";
   const exposto = manchas.length > 0 || !!areaRisco || ocorrenciasProximas > 0;
@@ -111,7 +128,7 @@ export async function calcularRiscoLocal(lat: number, lng: number): Promise<Risc
   } else if (temAlerta || exposto) {
     nivel = "medio";
   }
-  // Sem todas as fontes não dá para afirmar que o risco é baixo.
+  // Se alguma fonte falhou, não dá para afirmar que o risco é baixo.
   if (nivel === "baixo" && indisponiveis.size > 0) nivel = "indeterminado";
 
   return {

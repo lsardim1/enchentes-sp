@@ -4,7 +4,7 @@ import type { FeatureCollection, Geometry } from "geojson";
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { Fonte } from "@/lib/types";
-import { normalizarSubprefeitura } from "@/lib/formato";
+import { formatarMes, normalizarSubprefeitura, quantidade } from "@/lib/formato";
 import { useApi } from "@/lib/useApi";
 import { Carregando, Cartao, ErroBox, Frescor } from "./ui";
 
@@ -93,7 +93,7 @@ export function HistoricoPainel() {
               ))}
             </select>
           </label>
-          <p className="ml-auto text-lg font-semibold">{filtrados.length} ocorrência(s)</p>
+          <p className="ml-auto text-lg font-semibold">{quantidade(filtrados.length, "ocorrência", "ocorrências")}</p>
         </div>
       </Cartao>
 
@@ -121,9 +121,12 @@ export function HistoricoPainel() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={porMes}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
-                  <XAxis dataKey="mes" stroke="var(--muted)" />
+                  <XAxis dataKey="mes" tickFormatter={formatarMes} stroke="var(--muted)" />
                   <YAxis allowDecimals={false} stroke="var(--muted)" />
-                  <Tooltip contentStyle={{ background: "var(--panel)", border: "1px solid var(--line)" }} />
+                  <Tooltip
+                    labelFormatter={(mes) => formatarMes(String(mes))}
+                    contentStyle={{ background: "var(--panel)", border: "1px solid var(--line)" }}
+                  />
                   <Bar dataKey="total" name="Ocorrências" fill="#f59e0b" />
                 </BarChart>
               </ResponsiveContainer>
@@ -132,7 +135,7 @@ export function HistoricoPainel() {
         </div>
       )}
 
-      {ref && <Frescor fonte="GeoSampa (ocorrências SIGRC, camadas risco_ocorrencia_*)" atualizadoEm={ref.atualizadoEm} desatualizado={ref.desatualizado} />}
+      {ref && <Frescor fonte="GeoSampa (ocorrências da Defesa Civil, camadas risco_ocorrencia_*)" atualizadoEm={ref.atualizadoEm} desatualizado={ref.desatualizado} />}
     </div>
   );
 }

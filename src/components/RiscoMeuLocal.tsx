@@ -27,14 +27,14 @@ export function RiscoResultado({ risco, rotulo }: { risco: RiscoLocal; rotulo?: 
       ) : null}
       {indisponiveis.length > 0 && (
         <p className="mt-2 rounded border border-amber-500/40 bg-amber-500/10 p-2 text-xs">
-          ⚠️ Sem resposta de: {indisponiveis.join(", ")}. O resultado pode estar incompleto e não garante que o local é
+          ⚠️ Sem resposta de: {indisponiveis.join(", ")}. O resultado pode estar incompleto e não garante que o local seja
           seguro. Em caso de dúvida, ligue para a Defesa Civil (199).
         </p>
       )}
       <p className="mt-2 text-xs text-muted">
         Indicativo baseado em dados públicos (INMET, CGE e GeoSampa). Não substitui orientação da Defesa Civil.{" "}
         <Link href="/metodologia#limites" target="_blank" className="underline">
-          Como calculamos e quais os limites
+          Como calculamos e quais são os limites
         </Link>
         .
       </p>

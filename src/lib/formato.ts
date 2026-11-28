@@ -24,6 +24,29 @@ export function formatarData(iso: string) {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
 }
 
+// "2026-04" → "04/2026"
+export function formatarMes(aaaaMm: string) {
+  const m = /^(\d{4})-(\d{2})/.exec(aaaaMm);
+  return m ? `${m[2]}/${m[1]}` : aaaaMm;
+}
+
+// Concordância de número sem o recurso de "(s)": pluralizar(1, "ponto", "pontos") → "ponto".
+export function pluralizar(n: number, singular: string, plural: string) {
+  return n === 1 ? singular : plural;
+}
+
+// quantidade(3, "ponto ativo", "pontos ativos") → "3 pontos ativos"
+export function quantidade(n: number, singular: string, plural: string) {
+  return `${n} ${pluralizar(n, singular, plural)}`;
+}
+
+const DECIMAL = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+// 4.3 → "4,3": o português usa vírgula como separador decimal.
+export function formatarMm(valor: number) {
+  return DECIMAL.format(valor);
+}
+
 export function formatarDiaSemana(data: string) {
   const [a, m, d] = data.split("-").map(Number);
   return new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", timeZone: "UTC" }).format(
@@ -51,13 +74,54 @@ export function situacaoAlerta(a: { inicio: string; fim: string }, agora = agora
   return a.inicio > agora ? "previsto" : "vigente";
 }
 
-// Normaliza nomes de subprefeitura (a fonte mistura caixa alta e baixa, com prefixo de sigla).
+// Nomes oficiais das 32 subprefeituras. O GeoSampa os entrega em caixa alta, sem acentos e com sigla ("MP - SAO MIGUEL PAULISTA").
+const SUBPREFEITURAS = [
+  "Aricanduva/Vila Formosa",
+  "Butantã",
+  "Campo Limpo",
+  "Capela do Socorro",
+  "Casa Verde/Cachoeirinha",
+  "Cidade Ademar",
+  "Cidade Tiradentes",
+  "Ermelino Matarazzo",
+  "Freguesia do Ó/Brasilândia",
+  "Guaianases",
+  "Ipiranga",
+  "Itaim Paulista",
+  "Itaquera",
+  "Jabaquara",
+  "Jaçanã/Tremembé",
+  "Lapa",
+  "M'Boi Mirim",
+  "Mooca",
+  "Parelheiros",
+  "Penha",
+  "Perus",
+  "Pinheiros",
+  "Pirituba/Jaraguá",
+  "Santana/Tucuruvi",
+  "Santo Amaro",
+  "São Mateus",
+  "São Miguel Paulista",
+  "Sapopemba",
+  "Sé",
+  "Vila Maria/Vila Guilherme",
+  "Vila Mariana",
+  "Vila Prudente",
+];
+
+const semAcentos = (texto: string) => texto.normalize("NFD").replace(/\p{Diacritic}/gu, "");
+const chaveDe = (texto: string) => semAcentos(texto).replace(/['’]/g, "").toUpperCase();
+const OFICIAIS = new Map(SUBPREFEITURAS.map((nome) => [chaveDe(nome), nome]));
+
+// Unifica os nomes de subprefeitura (a fonte mistura caixa alta e baixa, com sigla de uma ou duas letras)
+// e devolve a grafia oficial, com acentos.
 export function normalizarSubprefeitura(nome: string | null): { chave: string; rotulo: string } {
-  const semSigla = (nome ?? "Não informada").replace(/^[A-Z]{2}\s*-\s*/, "").trim();
-  const chave = semSigla
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toUpperCase();
+  const semSigla = (nome ?? "").replace(/^[A-Z]{1,2}\s*-\s*/, "").trim();
+  if (!semSigla) return { chave: "NAO INFORMADA", rotulo: "Não informada" };
+  const chave = chaveDe(semSigla);
+  const oficial = OFICIAIS.get(chave);
+  if (oficial) return { chave, rotulo: oficial };
   const menores = new Set(["DE", "DA", "DO", "DAS", "DOS", "E"]);
   const rotulo = semSigla
     .toLowerCase()
@@ -134,5 +198,5 @@ export const ROTULO_STATUS: Record<string, string> = {
   "ativo-intransitavel": "Ativo — intransitável",
   "ativo-transitavel": "Ativo — transitável",
   "inativo-intransitavel": "Encerrado — foi intransitável",
-  "inativo-transitavel": "Encerrado — transitável",
+  "inativo-transitavel": "Encerrado — foi transitável",
 };

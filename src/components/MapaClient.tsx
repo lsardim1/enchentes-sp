@@ -16,7 +16,7 @@ import {
   useMapEvents,
 } from "react-leaflet";
 import type { Alagamentos, Alerta, Coordenada, Fonte, RiscoLocal } from "@/lib/types";
-import { CORES_STATUS, ROTULO_STATUS } from "@/lib/formato";
+import { CORES_STATUS, formatarData, normalizarSubprefeitura, quantidade, ROTULO_STATUS } from "@/lib/formato";
 import { useApi } from "@/lib/useApi";
 import { consultarRisco, obterPosicao, RiscoResultado } from "./RiscoMeuLocal";
 import { Frescor } from "./ui";
@@ -201,7 +201,7 @@ export default function MapaClient({ ocorrencias = false }: { ocorrencias?: bool
         <TileLayer
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           referrerPolicy="strict-origin-when-cross-origin"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         />
         <Controlador alvo={pino} aoClicar={(lat, lng) => void aoEscolherLocal(lat, lng, "Ponto no mapa")} />
 
@@ -270,7 +270,9 @@ export default function MapaClient({ ocorrencias = false }: { ocorrencias?: bool
                   pathOptions={{ color: cor, fillColor: cor, fillOpacity: 0.7, weight: 1 }}
                 >
                   <Tooltip>
-                    {nome} em {String(p.dt_ocorrencia ?? "").slice(0, 10)} — {p.nm_subprefeitura}
+                    {nome}
+                    {p.dt_ocorrencia ? ` em ${formatarData(p.dt_ocorrencia)}` : ""} —{" "}
+                    {normalizarSubprefeitura(p.nm_subprefeitura ?? null).rotulo}
                   </Tooltip>
                 </CircleMarker>
               );
@@ -380,7 +382,7 @@ export default function MapaClient({ ocorrencias = false }: { ocorrencias?: bool
                   {mensagem}
                 </p>
               )}
-              {consultando && <p role="status">Consultando risco do local…</p>}
+              {consultando && <p role="status">Consultando o risco do local…</p>}
               {risco && <RiscoResultado risco={risco} rotulo={pino?.rotulo} />}
               {!risco && !consultando && (
                 <p className="text-xs text-muted">Clique em qualquer ponto do mapa para ver o risco do local.</p>
@@ -446,15 +448,20 @@ export default function MapaClient({ ocorrencias = false }: { ocorrencias?: bool
               <div className="text-xs text-muted">
                 <p>
                   {alagamentos.dados
-                    ? `${pontos.length} ponto(s) do CGE hoje; ${localizados.length} localizado(s) no mapa.`
+                    ? `${quantidade(pontos.length, "ponto do CGE hoje", "pontos do CGE hoje")}; ${quantidade(localizados.length, "localizado", "localizados")} no mapa.`
                     : alagamentos.erro
                       ? "CGE indisponível no momento."
-                      : "Carregando CGE…"}
+                      : "Carregando dados do CGE…"}
                   {pontos.length > localizados.length ? " A localização das ruas é resolvida aos poucos." : ""}
                 </p>
                 {alertas.dados && (
                   <p>
-                    {alertas.dados.data.length} aviso(s) INMET em vigor ou previsto(s) para a capital
+                    {quantidade(
+                      alertas.dados.data.length,
+                      "aviso do INMET em vigor ou previsto",
+                      "avisos do INMET em vigor ou previstos",
+                    )}{" "}
+                    para a capital
                     {alertas.dados.data.length ? " (veja o texto na página inicial)" : ""}.
                   </p>
                 )}
