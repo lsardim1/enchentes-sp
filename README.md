@@ -3,8 +3,8 @@
 Painel com dados públicos sobre chuva, alertas e alagamentos na cidade de São Paulo (Next.js 16 + TypeScript + Tailwind + Leaflet).
 
 ## Páginas
-- `/` — alertas INMET/Defesa Civil em texto, temperatura atual, chuva nas próximas 2 h, 24 h e 3 dias, status do CGE e "risco no meu local".
-- `/mapa` — alertas, alagamentos do CGE, radar de chuva (RainViewer), áreas de risco hidrológico, manchas de inundação (WMS), ocorrências 2026, busca por endereço e geolocalização.
+- `/` — alertas INMET/Defesa Civil em texto (com seletor para ver, no lugar deles, as ocorrências registradas no GeoSampa), temperatura atual, chuva nas próximas 2 h, 24 h e 3 dias, status do CGE e "risco no meu local".
+- `/mapa` — alertas, alagamentos do CGE, radar de chuva (RainViewer), áreas de risco hidrológico, manchas de inundação (WMS), ocorrências 2026 (`/mapa?camadas=ocorrencias` abre com essa camada ligada), busca por endereço e geolocalização.
 - `/historico` — ocorrências do GeoSampa por subprefeitura e por mês.
 - `/noticias` — boletins do CGE (RSS). `/seguranca` — telefones, legendas e dicas.
 
@@ -18,6 +18,8 @@ Painel com dados públicos sobre chuva, alertas e alagamentos na cidade de São 
 | Radar | RainViewer |
 
 As rotas `/api/*` fazem proxy, normalização e cache em memória (e servem o último dado bom se a origem falhar). Se a origem fica fora do ar, a falha é lembrada por 30 s (resposta imediata em vez de esperar o timeout) e os avisos do INMET guardados há mais de 3 h deixam de ser exibidos.
+
+`/api/ocorrencias` resume as camadas `risco_ocorrencia_*` do GeoSampa (totais por tipo, últimos 7 e 30 dias e os 10 registros mais recentes) e alimenta o seletor "Ocorrências GeoSampa" da página inicial; reaproveita o mesmo cache de 6 h de `/api/geosampa/<camada>`.
 
 ## Executar
 ```
@@ -94,3 +96,4 @@ As inscrições ficam em `.data/push.json` (troque por um banco para multi-inst�
 - Pontos do CGE sem coordenadas oficiais são geocodificados por rua/bairro (aproximado; pontos da mesma via podem se sobrepor).
 - Informativo: não substitui Defesa Civil (199) nem Bombeiros (193).
 - O INMET pode ficar fora do ar (ocorreu em 28/11/2026). Quando o INMET, o GeoSampa ou o CGE não respondem, o "Risco no meu local" mostra "não avaliado" (nunca "baixo") e lista as fontes sem resposta.
+- As ocorrências do GeoSampa (`risco_ocorrencia_*`) são registros da Defesa Civil (SIGRC) carregados periodicamente, não alertas em tempo real: em 28/11/2026 a última ocorrência era de 30/10 e a última carga, de 16/11. Servem de histórico e contexto.

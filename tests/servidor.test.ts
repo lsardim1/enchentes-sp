@@ -8,6 +8,7 @@ import { dentroDeSaoPaulo, numero } from "../src/lib/http";
 import { __limparCache, comCache, esquecer } from "../src/lib/cache";
 import { calcularRiscoLocal } from "../src/lib/risco";
 import { agoraSaoPaulo, normalizarSubprefeitura, situacaoAlerta } from "../src/lib/formato";
+import { resumirOcorrencias, type ColecaoOcorrencias } from "../src/lib/ocorrencias";
 
 describe("push", () => {
   const pasta = mkdtempSync(join(tmpdir(), "push-"));
@@ -98,6 +99,49 @@ describe("formato", () => {
     expect(normalizarSubprefeitura("AF - ARICANDUVA/VILA FORMOSA").rotulo).toBe("Aricanduva/Vila Formosa");
     expect(normalizarSubprefeitura("JA - JACANA/TREMEMBE").chave).toBe("JACANA/TREMEMBE");
     expect(normalizarSubprefeitura(null).rotulo).toBe("Não Informada");
+  });
+});
+
+describe("ocorrências do GeoSampa", () => {
+  const registro = (id: string, dt: string | null, sub: string | null, carga = "2026-11-16Z") => ({
+    type: "Feature" as const,
+    id: `camada.${id}`,
+    geometry: { type: "Point" as const, coordinates: [-46.6, -23.5] },
+    properties: { cd_identificador: id, dt_ocorrencia: dt, dt_carga: carga, nm_subprefeitura: sub },
+  });
+  const colecao = (...features: ReturnType<typeof registro>[]): ColecaoOcorrencias => ({
+    type: "FeatureCollection",
+    features,
+  });
+  const colecoes = {
+    alagamento: colecao(registro("1", "2026-11-26Z", "VP - VILA PRUDENTE"), registro("2", "2026-11-10Z", "MP - SAO MIGUEL PAULISTA")),
+    inundacao: colecao(registro("3", "2026-11-27Z", null), registro("4", null, "VP - VILA PRUDENTE", "2026-11-20Z")),
+    deslizamento: colecao(registro("5", "2026-01-04Z", "CL - CAMPO LIMPO")),
+  };
+
+  it("resume por tipo e por janela de dias, usando só o dia da data", () => {
+    const r = resumirOcorrencias(colecoes, "2026-11-28");
+    expect(r.total).toBe(5);
+    expect(r.porTipo).toEqual({ alagamento: 2, inundacao: 2, deslizamento: 1 });
+    expect(r.ultimos7Dias).toBe(2);
+    expect(r.ultimos30Dias).toBe(3);
+    expect(r.periodo).toEqual({ inicio: "2026-01-04", fim: "2026-11-27" });
+    expect(r.ultimaCarga).toBe("2026-11-20");
+  });
+
+  it("lista os mais recentes primeiro, com a subprefeitura normalizada, e respeita o limite", () => {
+    const r = resumirOcorrencias(colecoes, "2026-11-28", 2);
+    expect(r.recentes.map((o) => o.id)).toEqual(["inundacao-3", "alagamento-1"]);
+    expect(r.recentes[0].subprefeitura).toBe("Não Informada");
+    expect(r.recentes[1]).toMatchObject({ tipo: "alagamento", data: "2026-11-26", subprefeitura: "Vila Prudente" });
+  });
+
+  it("não conta data futura como recente e aceita camadas vazias", () => {
+    const futura = resumirOcorrencias({ ...colecoes, alagamento: colecao(registro("9", "2026-12-30Z", null)) }, "2026-11-28");
+    expect(futura.ultimos7Dias).toBe(1);
+    expect(futura.ultimos30Dias).toBe(1);
+    const vazio = resumirOcorrencias({ alagamento: colecao(), inundacao: colecao(), deslizamento: colecao() }, "2026-11-28");
+    expect(vazio).toMatchObject({ total: 0, periodo: null, ultimaCarga: null, recentes: [] });
   });
 });
 

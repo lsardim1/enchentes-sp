@@ -66,6 +66,27 @@ export type Alagamentos = {
 
 export type Coordenada = { lat: number; lng: number; nome: string };
 
+export type TipoOcorrencia = "alagamento" | "inundacao" | "deslizamento";
+
+export type Ocorrencia = {
+  id: string;
+  tipo: TipoOcorrencia;
+  // AAAA-MM-DD (o GeoSampa informa só o dia).
+  data: string;
+  subprefeitura: string;
+};
+
+export type ResumoOcorrencias = {
+  total: number;
+  porTipo: Record<TipoOcorrencia, number>;
+  ultimos7Dias: number;
+  ultimos30Dias: number;
+  periodo: { inicio: string; fim: string } | null;
+  // Data da última carga dos registros no GeoSampa (a camada não é atualizada em tempo real).
+  ultimaCarga: string | null;
+  recentes: Ocorrencia[];
+};
+
 export type Noticia = {
   id: string;
   titulo: string;

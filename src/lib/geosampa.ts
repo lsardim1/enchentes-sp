@@ -1,5 +1,5 @@
 import type { Feature, FeatureCollection, Geometry } from "geojson";
-import { buscar } from "./cache";
+import { buscar, comCache } from "./cache";
 
 const BASE = "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/ows";
 
@@ -38,6 +38,11 @@ export async function wfs<P = Record<string, unknown>>(
   if (max) params.set("maxFeatures", String(max));
   const resposta = await buscar(`${BASE}?${params}`, {}, 60000);
   return (await resposta.json()) as FeatureCollection<Geometry, P>;
+}
+
+// Camada inteira em cache de 6 h, compartilhada pela rota /api/geosampa e pelo resumo de ocorrências.
+export function camadaComCache(camada: Camada) {
+  return comCache(`geosampa:${camada}`, 6 * 3600_000, () => wfs(camada));
 }
 
 // O prefixo SRID=4326 é necessário: sem ele o GeoServer interpreta o ponto no CRS nativo (metros).

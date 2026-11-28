@@ -1,8 +1,10 @@
 "use client";
 
-import type { Alerta, Fonte } from "@/lib/types";
+import { useState } from "react";
+import type { Alerta, Fonte, ResumoOcorrencias } from "@/lib/types";
 import { formatarDataHora, situacaoAlerta } from "@/lib/formato";
 import { useApi } from "@/lib/useApi";
+import { OcorrenciasGeosampa } from "./OcorrenciasGeosampa";
 import { Carregando, Cartao, ErroBox, Frescor } from "./ui";
 
 export function AlertaCard({ alerta }: { alerta: Alerta }) {
@@ -43,31 +45,78 @@ export function AlertaCard({ alerta }: { alerta: Alerta }) {
   );
 }
 
+type Origem = "inmet" | "geosampa";
+
+const ORIGENS: { id: Origem; rotulo: string }[] = [
+  { id: "inmet", rotulo: "Avisos INMET" },
+  { id: "geosampa", rotulo: "Ocorrências GeoSampa" },
+];
+
 export function AlertasSecao() {
-  const { dados, erro, carregando, recarregar } = useApi<Fonte<Alerta[]>>("/api/alertas", 5 * 60_000);
+  const [origem, setOrigem] = useState<Origem>("inmet");
+  // A fonte não selecionada fica com url nula: não consulta nem repete a busca, mas guarda o último dado.
+  const inmet = useApi<Fonte<Alerta[]>>(origem === "inmet" ? "/api/alertas" : null, 5 * 60_000);
+  const geosampa = useApi<Fonte<ResumoOcorrencias>>(origem === "geosampa" ? "/api/ocorrencias" : null, 30 * 60_000);
+  const { dados, erro, carregando, recarregar } = inmet;
+
   return (
-    <Cartao titulo="⚠️ Alertas da Defesa Civil / INMET para São Paulo">
-      {carregando && !dados && <Carregando />}
-      {erro && !dados && (
+    <Cartao
+      titulo={
+        origem === "inmet"
+          ? "⚠️ Alertas da Defesa Civil / INMET para São Paulo"
+          : "📍 Ocorrências registradas pela Defesa Civil (GeoSampa)"
+      }
+    >
+      <div role="group" aria-label="Fonte dos dados" className="mb-3 flex flex-wrap gap-2">
+        {ORIGENS.map(({ id, rotulo }) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={origem === id}
+            onClick={() => setOrigem(id)}
+            className={`rounded-full border px-3 py-1 text-sm ${
+              origem === id ? "border-accent bg-accent font-medium text-accent-fg" : "border-line hover:bg-bg"
+            }`}
+          >
+            {rotulo}
+          </button>
+        ))}
+      </div>
+
+      {origem === "geosampa" && <OcorrenciasGeosampa estado={geosampa} />}
+
+      {origem === "inmet" && (
         <>
-          <ErroBox mensagem={erro} aoTentar={recarregar} />
-          <p className="mt-2 text-xs text-muted">
-            Sem os avisos do INMET não dá para saber se há alerta em vigor. Em caso de chuva forte, acompanhe a Defesa
-            Civil (199) e o CGE.
-          </p>
+          {carregando && !dados && <Carregando />}
+          {erro && !dados && (
+            <>
+              <ErroBox mensagem={erro} aoTentar={recarregar} />
+              <p className="mt-2 text-xs text-muted">
+                Sem os avisos do INMET não dá para saber se há alerta em vigor. Em caso de chuva forte, acompanhe a
+                Defesa Civil (199) e o CGE.
+              </p>
+              <button type="button" onClick={() => setOrigem("geosampa")} className="mt-2 text-sm text-accent underline">
+                Ver as ocorrências registradas no GeoSampa →
+              </button>
+            </>
+          )}
+          {dados &&
+            (dados.data.length === 0 ? (
+              <p className="text-sm">✅ Nenhum aviso meteorológico vigente para a capital neste momento.</p>
+            ) : (
+              <div className="flex flex-col gap-3">
+                {dados.data.map((a) => (
+                  <AlertaCard key={a.id} alerta={a} />
+                ))}
+              </div>
+            ))}
+          {dados && (
+            <div className="mt-3">
+              <Frescor fonte="INMET (Defesa Civil)" atualizadoEm={dados.atualizadoEm} desatualizado={dados.desatualizado} />
+            </div>
+          )}
         </>
       )}
-      {dados &&
-        (dados.data.length === 0 ? (
-          <p className="text-sm">✅ Nenhum aviso meteorológico vigente para a capital neste momento.</p>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {dados.data.map((a) => (
-              <AlertaCard key={a.id} alerta={a} />
-            ))}
-          </div>
-        ))}
-      {dados && <div className="mt-3"><Frescor fonte="INMET (Defesa Civil)" atualizadoEm={dados.atualizadoEm} desatualizado={dados.desatualizado} /></div>}
     </Cartao>
   );
 }

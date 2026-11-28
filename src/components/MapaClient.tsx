@@ -97,12 +97,12 @@ function Radar({ ativo, aoMudarQuadro }: { ativo: boolean; aoMudarQuadro: (rotul
   );
 }
 
-export default function MapaClient() {
+export default function MapaClient({ ocorrencias = false }: { ocorrencias?: boolean }) {
   const [ativas, setAtivas] = useState<Record<CamadaId, boolean>>({
     alertas: true,
     alagamentos: true,
     risco: false,
-    ocorrencias: false,
+    ocorrencias,
     manchas: false,
     radar: true,
   });

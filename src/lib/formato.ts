@@ -1,3 +1,5 @@
+import type { TipoOcorrencia } from "./types";
+
 export function formatarDataHora(iso: string) {
   // Aceita "2026-10-22 00:01" (INMET) e "2026-10-20T11:30" (Open-Meteo), ambos já em horário local.
   const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(iso);
@@ -7,6 +9,12 @@ export function formatarDataHora(iso: string) {
 
 export function formatarHora(iso: string) {
   return iso.slice(11, 16);
+}
+
+// "2026-04-01" → "01/04/2026"
+export function formatarData(iso: string) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
 }
 
 export function formatarDiaSemana(data: string) {
@@ -101,6 +109,18 @@ export const CORES_STATUS: Record<string, string> = {
   "ativo-transitavel": "#f59e0b",
   "inativo-intransitavel": "#9ca3af",
   "inativo-transitavel": "#d1d5db",
+};
+
+export const ROTULO_OCORRENCIA: Record<TipoOcorrencia, string> = {
+  alagamento: "Alagamento",
+  inundacao: "Inundação",
+  deslizamento: "Deslizamento",
+};
+
+export const COR_OCORRENCIA: Record<TipoOcorrencia, string> = {
+  alagamento: "#2563eb",
+  inundacao: "#7c3aed",
+  deslizamento: "#b45309",
 };
 
 export const ROTULO_STATUS: Record<string, string> = {

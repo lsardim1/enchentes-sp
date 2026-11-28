@@ -11,6 +11,6 @@ const MapaClient = dynamic(() => import("./MapaClient"), {
   ),
 });
 
-export function MapaCarregador() {
-  return <MapaClient />;
+export function MapaCarregador({ ocorrencias }: { ocorrencias: boolean }) {
+  return <MapaClient ocorrencias={ocorrencias} />;
 }
