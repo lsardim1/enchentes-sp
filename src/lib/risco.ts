@@ -2,7 +2,7 @@ import { comCache } from "./cache";
 import { carregarAlagamentos } from "./cge";
 import { aplicarCoordenadas } from "./geocode";
 import { CAMADAS, cqlCaixa, cqlInterseccao, distanciaMetros, pontoDe, wfs } from "./geosampa";
-import { carregarAlertas } from "./inmet";
+import { alertasComCache } from "./inmet";
 import { situacaoAlerta } from "./formato";
 import type { RiscoLocal } from "./types";
 
@@ -18,31 +18,49 @@ type PropsRisco = {
 
 export async function calcularRiscoLocal(lat: number, lng: number): Promise<RiscoLocal> {
   const camadasManchas = ["mancha_inundacao_5", "mancha_inundacao_25", "mancha_inundacao_100"];
+  // Fonte que falha não pode virar "sem risco": fica registrada para o resultado avisar que está incompleto.
+  const indisponiveis = new Set<string>();
+  const ou = <T, V>(fonte: string, consulta: Promise<T>, vazio: V): Promise<T | V> =>
+    consulta.catch(() => {
+      indisponiveis.add(fonte);
+      return vazio;
+    });
+
   const [alertas, manchasFc, riscoFc, alag, inund, cge] = await Promise.all([
-    comCache("alertas", 5 * 60_000, carregarAlertas).then((f) => f.data).catch(() => []),
+    ou("INMET", alertasComCache(5 * 60_000).then((f) => f.data), []),
     Promise.all(
       camadasManchas.map((c) =>
-        wfs<PropsMancha>(c, {
-          cql: cqlInterseccao("ge_poligono", lat, lng),
-          propriedades: ["qt_tempo_retorno", "qt_profundidade_maxima"],
-        }).catch(() => ({ features: [] })),
+        ou(
+          "GeoSampa",
+          wfs<PropsMancha>(c, {
+            cql: cqlInterseccao("ge_poligono", lat, lng),
+            propriedades: ["qt_tempo_retorno", "qt_profundidade_maxima"],
+          }),
+          { features: [] },
+        ),
       ),
     ),
-    wfs<PropsRisco>("risco_hidrologico", {
-      cql: cqlInterseccao(CAMADAS.risco_hidrologico, lat, lng),
-    }).catch(() => ({ features: [] })),
-    wfs("risco_ocorrencia_alagamento", { cql: cqlCaixa("ge_ponto", lat, lng, GRAU) }).catch(() => ({
+    ou(
+      "GeoSampa",
+      wfs<PropsRisco>("risco_hidrologico", {
+        cql: cqlInterseccao(CAMADAS.risco_hidrologico, lat, lng),
+      }),
+      { features: [] },
+    ),
+    ou("GeoSampa", wfs("risco_ocorrencia_alagamento", { cql: cqlCaixa("ge_ponto", lat, lng, GRAU) }), {
       features: [],
-    })),
-    wfs("risco_ocorrencia_inundacao", { cql: cqlCaixa("ge_ponto", lat, lng, GRAU) }).catch(() => ({
+    }),
+    ou("GeoSampa", wfs("risco_ocorrencia_inundacao", { cql: cqlCaixa("ge_ponto", lat, lng, GRAU) }), {
       features: [],
-    })),
-    comCache("alagamentos", 3 * 60_000, async () => {
-      const a = await carregarAlagamentos();
-      return { ...a, pontos: aplicarCoordenadas(a.pontos) };
-    })
-      .then((f) => f.data.pontos)
-      .catch(() => []),
+    }),
+    ou(
+      "CGE",
+      comCache("alagamentos", 3 * 60_000, async () => {
+        const a = await carregarAlagamentos();
+        return { ...a, pontos: aplicarCoordenadas(a.pontos) };
+      }).then((f) => f.data.pontos),
+      [],
+    ),
   ]);
 
   const manchas = manchasFc.flatMap((fc) =>
@@ -93,6 +111,17 @@ export async function calcularRiscoLocal(lat: number, lng: number): Promise<Risc
   } else if (temAlerta || exposto) {
     nivel = "medio";
   }
+  // Sem todas as fontes não dá para afirmar que o risco é baixo.
+  if (nivel === "baixo" && indisponiveis.size > 0) nivel = "indeterminado";
 
-  return { nivel, motivos, alertas: vigentes, manchas, areaRisco, ocorrenciasProximas, alagamentosCge };
+  return {
+    nivel,
+    motivos,
+    alertas: vigentes,
+    manchas,
+    areaRisco,
+    ocorrenciasProximas,
+    alagamentosCge,
+    fontesIndisponiveis: [...indisponiveis].sort(),
+  };
 }

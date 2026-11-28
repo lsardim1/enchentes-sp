@@ -1,8 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import webpush from "web-push";
-import { comCache } from "./cache";
-import { carregarAlertas } from "./inmet";
+import { alertasComCache } from "./inmet";
 import type { Alerta } from "./types";
 
 export type Inscricao = {
@@ -97,7 +96,7 @@ export type ResultadoVerificacao = { novos: number; enviados: number; removidos:
 // Na primeira execução apenas registra o estado atual (sem notificar avisos antigos).
 export function verificarNovosAlertas(): Promise<ResultadoVerificacao> {
   return exclusivo(async () => {
-    const { data: alertas } = await comCache("alertas", 60_000, carregarAlertas);
+    const { data: alertas } = await alertasComCache(60_000);
     const a = await ler();
     const ids = alertas.map((x) => x.id);
 

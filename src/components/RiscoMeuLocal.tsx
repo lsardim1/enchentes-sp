@@ -8,10 +8,13 @@ const NIVEIS = {
   alto: { rotulo: "Risco alto", cor: "#dc2626", icone: "🔴" },
   medio: { rotulo: "Risco moderado", cor: "#f59e0b", icone: "🟠" },
   baixo: { rotulo: "Risco baixo", cor: "#16a34a", icone: "🟢" },
+  indeterminado: { rotulo: "Risco não avaliado", cor: "#6b7280", icone: "⚪" },
 } as const;
 
 export function RiscoResultado({ risco, rotulo }: { risco: RiscoLocal; rotulo?: string }) {
   const n = NIVEIS[risco.nivel];
+  // Respostas antigas guardadas no cache offline não têm este campo.
+  const indisponiveis = risco.fontesIndisponiveis ?? [];
   return (
     <div className="rounded-lg border border-line bg-bg p-3 text-sm" style={{ borderLeft: `6px solid ${n.cor}` }}>
       <p className="font-semibold">
@@ -24,8 +27,14 @@ export function RiscoResultado({ risco, rotulo }: { risco: RiscoLocal; rotulo?: 
             <li key={m}>{m}</li>
           ))}
         </ul>
-      ) : (
+      ) : indisponiveis.length === 0 ? (
         <p className="mt-1">Sem avisos vigentes, mancha de inundação, área de risco ou ocorrências recentes neste ponto.</p>
+      ) : null}
+      {indisponiveis.length > 0 && (
+        <p className="mt-2 rounded border border-amber-500/40 bg-amber-500/10 p-2 text-xs">
+          ⚠️ Sem resposta de: {indisponiveis.join(", ")}. O resultado pode estar incompleto e não garante que o local é
+          seguro. Em caso de dúvida, ligue para a Defesa Civil (199).
+        </p>
       )}
       <p className="mt-2 text-xs text-muted">
         Indicativo baseado em dados públicos (INMET, CGE e GeoSampa). Não substitui orientação da Defesa Civil.

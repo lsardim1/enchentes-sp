@@ -17,7 +17,7 @@ Painel com dados públicos sobre chuva, alertas e alagamentos na cidade de São 
 | Risco/ocorrências | GeoSampa WFS/WMS |
 | Radar | RainViewer |
 
-As rotas `/api/*` fazem proxy, normalização e cache em memória (e servem o último dado bom se a origem falhar).
+As rotas `/api/*` fazem proxy, normalização e cache em memória (e servem o último dado bom se a origem falhar). Se a origem fica fora do ar, a falha é lembrada por 30 s (resposta imediata em vez de esperar o timeout) e os avisos do INMET guardados há mais de 3 h deixam de ser exibidos.
 
 ## Executar
 ```
@@ -91,3 +91,4 @@ As inscrições ficam em `.data/push.json` (troque por um banco para multi-inst�
 - O parser do CGE depende do HTML da página; há testes com fixture, mas mudanças no site podem exigir ajuste.
 - Pontos do CGE sem coordenadas oficiais são geocodificados por rua/bairro (aproximado; pontos da mesma via podem se sobrepor).
 - Informativo: não substitui Defesa Civil (199) nem Bombeiros (193).
+- O INMET pode ficar fora do ar (ocorreu em 28/11/2026). Quando o INMET, o GeoSampa ou o CGE não respondem, o "Risco no meu local" mostra "não avaliado" (nunca "baixo") e lista as fontes sem resposta.

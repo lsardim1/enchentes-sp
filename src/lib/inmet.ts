@@ -1,5 +1,5 @@
 import type { Geometry } from "geojson";
-import { buscar } from "./cache";
+import { buscar, comCache } from "./cache";
 import type { Alerta } from "./types";
 
 export const IBGE_SAO_PAULO = "3550308";
@@ -74,4 +74,10 @@ export function normalizarAvisos(
 export async function carregarAlertas(): Promise<Alerta[]> {
   const resposta = await buscar(URL_AVISOS, {}, 30000);
   return normalizarAvisos(await resposta.json());
+}
+
+// Com o INMET fora, cada tentativa espera o timeout de conexão (10 s): a falha é lembrada por 30 s para responder logo,
+// e avisos guardados há mais de 3 h não são servidos como se ainda fossem atuais.
+export function alertasComCache(ttlMs: number) {
+  return comCache("alertas", ttlMs, carregarAlertas, { ttlErroMs: 30_000, maxIdadeMs: 3 * 3600_000 });
 }

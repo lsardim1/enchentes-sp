@@ -1,11 +1,12 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { adicionarInscricao, inscricaoValida, mensagemDoAlerta, removerInscricao } from "../src/lib/push";
 import { distanciaMetros, ehCamada, cqlInterseccao } from "../src/lib/geosampa";
 import { dentroDeSaoPaulo, numero } from "../src/lib/http";
-import { comCache } from "../src/lib/cache";
+import { __limparCache, comCache, esquecer } from "../src/lib/cache";
+import { calcularRiscoLocal } from "../src/lib/risco";
 import { agoraSaoPaulo, normalizarSubprefeitura, situacaoAlerta } from "../src/lib/formato";
 
 describe("push", () => {
@@ -119,5 +120,86 @@ describe("cache", () => {
         throw new Error("sem cache");
       }),
     ).rejects.toThrow("sem cache");
+  });
+
+  it("lembra a falha por ttlErroMs, não serve dado velho demais e permite esquecer", async () => {
+    __limparCache();
+    vi.useFakeTimers();
+    try {
+      let chamadas = 0;
+      const fora = async () => {
+        chamadas++;
+        throw new Error("fora");
+      };
+      const opcoes = { ttlErroMs: 30_000 };
+      await expect(comCache("n1", 0, fora, opcoes)).rejects.toThrow("fora");
+      await expect(comCache("n1", 0, fora, opcoes)).rejects.toThrow("fora");
+      expect(chamadas).toBe(1);
+      vi.advanceTimersByTime(31_000);
+      await expect(comCache("n1", 0, fora, opcoes)).rejects.toThrow("fora");
+      expect(chamadas).toBe(2);
+
+      await comCache("n2", 0, async () => "bom");
+      vi.advanceTimersByTime(4 * 3600_000);
+      await expect(comCache("n2", 0, fora, { maxIdadeMs: 3 * 3600_000 })).rejects.toThrow("fora");
+
+      let cargas = 0;
+      await comCache("n3", 60_000, async () => ++cargas);
+      esquecer("n3");
+      await comCache("n3", 60_000, async () => ++cargas);
+      expect(cargas).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("risco local", () => {
+  beforeEach(() => __limparCache());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("não afirma risco baixo quando as fontes não respondem", async () => {
+    vi.stubGlobal("fetch", async () => {
+      throw new Error("fora do ar");
+    });
+    const r = await calcularRiscoLocal(-23.55, -46.63);
+    expect(r.nivel).toBe("indeterminado");
+    expect(r.fontesIndisponiveis).toEqual(["CGE", "GeoSampa", "INMET"]);
+  });
+
+  it("afirma risco baixo quando todas as fontes respondem e nada se aplica", async () => {
+    vi.stubGlobal("fetch", async (url: string | URL) => {
+      const u = String(url);
+      if (u.includes("inmet")) return Response.json({ hoje: [], futuro: [] });
+      if (u.includes("geosampa")) return Response.json({ type: "FeatureCollection", features: [] });
+      return new Response("<html></html>");
+    });
+    const r = await calcularRiscoLocal(-23.55, -46.63);
+    expect(r).toMatchObject({ nivel: "baixo", fontesIndisponiveis: [] });
+  });
+
+  it("continua usando os avisos do INMET quando ele responde", async () => {
+    const aviso = {
+      id: 1,
+      descricao: "Tempestade",
+      severidade: "Perigo Potencial",
+      aviso_cor: "#fa0",
+      riscos: "Chuva forte",
+      instrucoes: null,
+      inicio: "2000-01-01 00:00",
+      fim: "2999-12-31 23:59",
+      poligono: null,
+      geocodes: "3550308",
+    };
+    vi.stubGlobal("fetch", async (url: string | URL) => {
+      const u = String(url);
+      if (u.includes("inmet")) return Response.json({ hoje: [aviso], futuro: [] });
+      if (u.includes("geosampa")) return Response.json({ type: "FeatureCollection", features: [] });
+      return new Response("<html></html>");
+    });
+    const r = await calcularRiscoLocal(-23.55, -46.63);
+    expect(r.nivel).toBe("medio");
+    expect(r.alertas).toHaveLength(1);
+    expect(r.motivos.join(" ")).toContain("aviso(s) do INMET em vigor");
   });
 });

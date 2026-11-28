@@ -48,7 +48,15 @@ export function AlertasSecao() {
   return (
     <Cartao titulo="⚠️ Alertas da Defesa Civil / INMET para São Paulo">
       {carregando && !dados && <Carregando />}
-      {erro && !dados && <ErroBox mensagem={erro} aoTentar={recarregar} />}
+      {erro && !dados && (
+        <>
+          <ErroBox mensagem={erro} aoTentar={recarregar} />
+          <p className="mt-2 text-xs text-muted">
+            Sem os avisos do INMET não dá para saber se há alerta em vigor. Em caso de chuva forte, acompanhe a Defesa
+            Civil (199) e o CGE.
+          </p>
+        </>
+      )}
       {dados &&
         (dados.data.length === 0 ? (
           <p className="text-sm">✅ Nenhum aviso meteorológico vigente para a capital neste momento.</p>

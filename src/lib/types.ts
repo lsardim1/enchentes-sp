@@ -75,11 +75,13 @@ export type Noticia = {
 };
 
 export type RiscoLocal = {
-  nivel: "alto" | "medio" | "baixo";
+  nivel: "alto" | "medio" | "baixo" | "indeterminado";
   motivos: string[];
   alertas: Alerta[];
   manchas: { tempoRetorno: number; profundidadeMax: number | null }[];
   areaRisco: { nome: string; grau: string; processo: string } | null;
   ocorrenciasProximas: number;
   alagamentosCge: number;
+  // Fontes que não responderam: o resultado pode estar incompleto.
+  fontesIndisponiveis: string[];
 };
